@@ -126,7 +126,6 @@ interface SftpLike {
     cb: (err: Error | undefined, handle: Buffer) => void
   ): void
   /** posix-rename@openssh.com; throws synchronously when the server does not offer it. */
-  ext_openssh_rename?(srcPath: string, destPath: string, cb: (err?: Error) => void): void
   /** fsync@openssh.com; throws synchronously when the server does not offer it. */
   ext_openssh_fsync?(handle: Buffer, cb: (err?: Error) => void): void
   read(handle: Buffer, buf: Buffer, offset: number, length: number, position: number, cb: (err: Error | undefined, bytesRead: number) => void): void
@@ -149,8 +148,12 @@ const SFTP_REQUEST_METHODS = [
   'open',
   'read',
   'write',
-  'close'
+  'close',
+  'setstat'
 ] as const
+
+/** OpenSSH protocol extensions: guarded like the others, but only present when the server offers them. */
+const SFTP_OPTIONAL_REQUEST_METHODS = ['ext_openssh_rename', 'ext_openssh_fsync'] as const
 
 interface OpenSshTarget {
   target: string
@@ -734,7 +737,8 @@ export class SshSftpTransport implements RemoteTransport {
       once: raw.once.bind(raw),
       end: raw.end.bind(raw)
     }
-    for (const name of SFTP_REQUEST_METHODS) {
+    const present = SFTP_OPTIONAL_REQUEST_METHODS.filter((name) => typeof raw[name] === 'function')
+    for (const name of [...SFTP_REQUEST_METHODS, ...present]) {
       const original = raw[name] as (...args: unknown[]) => void
       guarded[name] = (...args: unknown[]) => {
         const callback = args[args.length - 1] as (err?: Error, ...rest: unknown[]) => void
