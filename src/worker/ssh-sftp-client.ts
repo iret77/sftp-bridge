@@ -26,12 +26,14 @@ import {
 import { t } from '../shared/i18n/index.ts'
 import type {
   ArchiveFormat,
+  CompressCheckResult,
   EditorFilePayload,
+  ExtractCheckResult,
+  ExtractMode,
   FileEntry,
   HostProfile,
   SearchResultEntry
 } from '../shared/types.ts'
-import { buildCompressCommand, buildExtractCommand } from './archive-commands.ts'
 import { HostKeyVerificationError, hostKeyDecision, prepareHostKeyCheck } from './known-hosts.ts'
 import {
   effectiveHostKeyPolicy,
@@ -42,6 +44,14 @@ import {
 } from './ssh-config.ts'
 import { AlreadyExistsError } from './no-overwrite.ts'
 import { decodeEditorText } from './editor-text.ts'
+import {
+  buildCompressCommand,
+  buildExtractCheckCommand,
+  buildExtractCommand,
+  parseExtractCheckOutput,
+  resolveArchiveName,
+  suggestFreeArchiveName
+} from './archive-commands.ts'
 import { type RemoteStat, type RemoteTransport, SFTP_OPEN_FLAGS, type TailHandle } from './transport-types.ts'
 
 export { type RemoteStat, type RemoteTransport, SFTP_OPEN_FLAGS }
@@ -1431,28 +1441,6 @@ export class SshSftpTransport implements RemoteTransport {
     })
   }
 
-  private plainRename(srcPath: string, destPath: string): Promise<void> {
-    return new Promise((res, rej) => {
-      this.sftp.rename(srcPath, destPath, (err) => (err ? rej(err) : res()))
-    })
-  }
-
-  /** Resolves false when the server does not offer posix-rename@openssh.com. */
-  private posixRename(srcPath: string, destPath: string): Promise<boolean> {
-    return new Promise((res, rej) => {
-      const ext = this.sftp.ext_openssh_rename
-      if (typeof ext !== 'function') {
-        res(false)
-        return
-      }
-      try {
-        ext.call(this.sftp, srcPath, destPath, (err) => (err ? rej(err) : res(true)))
-      } catch {
-        res(false)
-      }
-    })
-  }
-
   private fsyncIfSupported(handle: Buffer): Promise<void> {
     return new Promise((res, rej) => {
       const ext = this.sftp.ext_openssh_fsync
@@ -1468,16 +1456,54 @@ export class SshSftpTransport implements RemoteTransport {
     })
   }
 
-  async compress(cwd: string, names: string[], archiveName: string, format: ArchiveFormat): Promise<string> {
-    const plan = buildCompressCommand(cwd, names, archiveName, format)
+  async compress(
+    cwd: string,
+    names: string[],
+    archiveName: string,
+    format: ArchiveFormat,
+    replace = false
+  ): Promise<string> {
+    const plan = buildCompressCommand(cwd, names, archiveName, format, { replace })
     await this.execCommand(plan.command)
     return plan.outputPath
   }
 
-  async extract(archivePath: string, destinationDir: string, createSubfolder = false): Promise<string> {
-    const plan = buildExtractCommand(archivePath, destinationDir, createSubfolder)
+  /** lstat-based, so a dangling symlink also counts as existing. */
+  private pathExists(remotePath: string): Promise<boolean> {
+    return new Promise((res) => {
+      this.sftp.lstat(remotePath, (err) => res(!err))
+    })
+  }
+
+  async checkCompress(
+    cwd: string,
+    names: string[],
+    archiveName: string,
+    format: ArchiveFormat
+  ): Promise<CompressCheckResult> {
+    const { finalName, outputPath } = resolveArchiveName(cwd, names, archiveName, format)
+    const exists = await this.pathExists(outputPath)
+    const suggestedName = exists
+      ? await suggestFreeArchiveName(finalName, (name) => this.pathExists(posixJoin(cwd, name)))
+      : null
+    return { archivePath: outputPath, archiveName: finalName, exists, suggestedName }
+  }
+
+  async extract(
+    archivePath: string,
+    destinationDir: string,
+    createSubfolder = false,
+    options: { mode?: ExtractMode; subfolderName?: string } = {}
+  ): Promise<string> {
+    const plan = buildExtractCommand(archivePath, destinationDir, createSubfolder, options)
     await this.execCommand(plan.command)
     return plan.destinationDir
+  }
+
+  async checkExtract(archivePath: string, destinationDir: string, createSubfolder = false): Promise<ExtractCheckResult> {
+    const plan = buildExtractCheckCommand(archivePath, destinationDir, createSubfolder)
+    const stdout = await this.execCommand(plan.command)
+    return parseExtractCheckOutput(stdout, plan)
   }
 
   async searchRecursive(
