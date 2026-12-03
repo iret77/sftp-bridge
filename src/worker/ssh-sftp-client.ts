@@ -125,7 +125,6 @@ interface SftpLike {
     attrs: { mode?: number },
     cb: (err: Error | undefined, handle: Buffer) => void
   ): void
-  /** posix-rename@openssh.com; throws synchronously when the server does not offer it. */
   /** fsync@openssh.com; throws synchronously when the server does not offer it. */
   ext_openssh_fsync?(handle: Buffer, cb: (err?: Error) => void): void
   read(handle: Buffer, buf: Buffer, offset: number, length: number, position: number, cb: (err: Error | undefined, bytesRead: number) => void): void
@@ -152,7 +151,10 @@ const SFTP_REQUEST_METHODS = [
   'setstat'
 ] as const
 
-/** OpenSSH protocol extensions: guarded like the others, but only present when the server offers them. */
+/**
+ * OpenSSH protocol extensions: guarded like the others when the SFTP object has them. ssh2's SFTP
+ * always has them and throws synchronously when the server does not offer the extension.
+ */
 const SFTP_OPTIONAL_REQUEST_METHODS = ['ext_openssh_rename', 'ext_openssh_fsync'] as const
 
 interface OpenSshTarget {
@@ -421,13 +423,11 @@ async function createOpenSshSftpSession(sshTarget: OpenSshTarget): Promise<{
     })
 
     // Writing to ssh after it died fails with EPIPE; without a listener that error kills the worker.
-    proc.stdin.on('error', (err) => {
-      if (!settled) {
-        clearTimeout(timeout)
-        fail(err)
-        return
-      }
-      // The session is unusable; make sure 'close' follows so the transport rejects its requests.
+    // The EPIPE itself says nothing about why ssh ended: make sure 'close' follows and decide there.
+    // Before the session is ready, 'close' reports ssh's stderr, so a rejected host key is reported
+    // as such and never falls back to an ssh2 connection; afterwards, the transport rejects its
+    // pending requests.
+    proc.stdin.on('error', () => {
       if (!proc.killed) proc.kill()
     })
 
@@ -738,8 +738,13 @@ export class SshSftpTransport implements RemoteTransport {
       end: raw.end.bind(raw)
     }
     const present = SFTP_OPTIONAL_REQUEST_METHODS.filter((name) => typeof raw[name] === 'function')
+    const optional = new Set<string>(present)
     for (const name of [...SFTP_REQUEST_METHODS, ...present]) {
       const original = raw[name] as (...args: unknown[]) => void
+      // ssh2 always has the extension methods and throws synchronously when the server did not
+      // advertise the extension: that throw is how callers detect "unsupported" and fall back, so
+      // it must stay synchronous instead of becoming a request error.
+      const rethrowSync = optional.has(name)
       guarded[name] = (...args: unknown[]) => {
         const callback = args[args.length - 1] as (err?: Error, ...rest: unknown[]) => void
         if (this.closed) {
@@ -764,6 +769,12 @@ export class SshSftpTransport implements RemoteTransport {
         try {
           original.apply(raw, args)
         } catch (err) {
+          if (rethrowSync) {
+            // Nothing was sent: forget the request without answering it, and let the caller see the throw.
+            settled = true
+            this.pendingRequests.delete(reject)
+            throw err
+          }
           reject(err instanceof Error ? err : new Error(String(err)))
         }
       }
