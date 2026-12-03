@@ -245,7 +245,9 @@ test('a connection dropped by the server ends its running transfers as error and
  * exits half a second later.
  */
 const FAKE_SSH = `
-const fs = require('node:fs')
+// The script has no file extension and may run inside a "type": "module" package, where it is
+// loaded as ESM and require does not exist.
+const fs = process.getBuiltinModule('node:fs')
 // \`ssh -G\` (effective config lookup) answers like OpenSSH and exits; only real sessions speak SFTP.
 if (process.argv.slice(2).includes('-G')) {
   process.stdout.write('user tester\\nhostname 127.0.0.1\\nport 1\\nstricthostkeychecking ask\\n')
