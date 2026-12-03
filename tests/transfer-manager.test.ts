@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { assert, test } from 'orca/testing'
+import { AlreadyExistsError } from '../src/worker/no-overwrite.ts'
 import type { RemoteTransport } from '../src/worker/transport-types.ts'
 import { TransferManager } from '../src/worker/transfer-manager.ts'
 
@@ -44,7 +45,14 @@ function createMemoryTransport(
     async rename() {
       return ''
     },
-    async renameExact(oldPath, newPath) {
+    async renameNoOverwrite(oldPath, newPath) {
+      const buf = files.get(oldPath)
+      if (!buf) throw new Error(`ENOENT: ${oldPath}`)
+      if (files.has(newPath)) throw new AlreadyExistsError(newPath, newPath)
+      files.set(newPath, buf)
+      files.delete(oldPath)
+    },
+    async renameOverwrite(oldPath, newPath) {
       const buf = files.get(oldPath)
       if (!buf) throw new Error(`ENOENT: ${oldPath}`)
       files.set(newPath, buf)
@@ -100,17 +108,23 @@ function createMemoryTransport(
     async unlink(remotePath) {
       files.delete(remotePath)
     },
-    async compress() {
-      return ''
+    startCompress() {
+      throw new Error('not used by these tests')
     },
-    async extract() {
-      return ''
+    async checkCompress() {
+      throw new Error('not used by these tests')
+    },
+    startExtract() {
+      throw new Error('not used by these tests')
+    },
+    startCheckExtract() {
+      throw new Error('not used by these tests')
     },
     async searchRecursive() {
       return { results: [], truncated: false }
     },
     startTail() {
-      return { stop: () => {} }
+      return { stop: async () => {} }
     },
     destroy() {}
   }
