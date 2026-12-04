@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "sftp-bridge",
   "name": "SFTP Bridge",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",

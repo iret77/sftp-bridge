@@ -24,8 +24,6 @@ import type {
   ImagePreviewPayload,
   SearchResultEntry
 } from '../shared/types.ts'
-import { AlreadyExistsError, moveAsideAsBackup } from './no-overwrite.ts'
-import { decodeEditorText } from './editor-text.ts'
 import {
   buildCompressCommand,
   buildExtractCheckCommand,
@@ -35,6 +33,8 @@ import {
   suggestFreeArchiveName
 } from './archive-commands.ts'
 import { commandTask, KILL_GRACE_MS, type RunningTask, startLocalCommand } from './running-command.ts'
+import { decodeEditorText } from './editor-text.ts'
+import { AlreadyExistsError, moveAsideAsBackup } from './no-overwrite.ts'
 import type { TailHandle } from './transport-types.ts'
 
 export function getLocalHome(): string {

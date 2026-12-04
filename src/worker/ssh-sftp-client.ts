@@ -34,16 +34,6 @@ import type {
   HostProfile,
   SearchResultEntry
 } from '../shared/types.ts'
-import { HostKeyVerificationError, hostKeyDecision, prepareHostKeyCheck } from './known-hosts.ts'
-import {
-  effectiveHostKeyPolicy,
-  type HostKeyPolicy,
-  localUserName,
-  resolveSshConfig,
-  type StrictHostKeyChecking
-} from './ssh-config.ts'
-import { AlreadyExistsError } from './no-overwrite.ts'
-import { decodeEditorText } from './editor-text.ts'
 import {
   buildCompressCommand,
   buildExtractCheckCommand,
@@ -61,7 +51,18 @@ import {
   startRemoteCommand
 } from './remote-exec.ts'
 import { commandTask, type RunningCommand, type RunningTask } from './running-command.ts'
+import { decodeEditorText } from './editor-text.ts'
+import { AlreadyExistsError } from './no-overwrite.ts'
+import { HostKeyVerificationError, hostKeyDecision, prepareHostKeyCheck } from './known-hosts.ts'
+import {
+  effectiveHostKeyPolicy,
+  type HostKeyPolicy,
+  localUserName,
+  resolveSshConfig,
+  type StrictHostKeyChecking
+} from './ssh-config.ts'
 import { type RemoteStat, type RemoteTransport, SFTP_OPEN_FLAGS, type TailHandle } from './transport-types.ts'
+import { guardSftpRequests } from './sftp-request-guard.ts'
 
 export { type RemoteStat, type RemoteTransport, SFTP_OPEN_FLAGS }
 
@@ -76,8 +77,6 @@ function remoteFailure(code: number | null): string {
 const S_IFMT = 0o170000
 const S_IFDIR = 0o040000
 const S_IFLNK = 0o120000
-/** SSH_FX_NO_SUCH_FILE (SFTP v3 status code) */
-const SFTP_STATUS_NO_SUCH_FILE = 2
 /** SFTP v3 FXF_WRITE | FXF_CREAT | FXF_EXCL: create a new file, failing if the name exists. */
 const OPEN_WRITE_CREATE_EXCL = 0x00000002 | 0x00000008 | 0x00000020
 /** SFTP v3 SSH_FX_NO_SUCH_FILE, which ssh2 puts in an error's `code`. */
@@ -90,6 +89,8 @@ interface SftpAttrs {
   uid?: number
   gid?: number
 }
+/** SSH_FX_NO_SUCH_FILE (SFTP v3 status code) */
+const SFTP_STATUS_NO_SUCH_FILE = 2
 
 function isDirMode(mode: number): boolean {
   return (mode & S_IFMT) === S_IFDIR
@@ -125,6 +126,8 @@ interface SftpLike {
     attrs: { mode?: number },
     cb: (err: Error | undefined, handle: Buffer) => void
   ): void
+  /** posix-rename@openssh.com; throws synchronously when the server does not offer it. */
+  ext_openssh_rename?(srcPath: string, destPath: string, cb: (err?: Error) => void): void
   /** fsync@openssh.com; throws synchronously when the server does not offer it. */
   ext_openssh_fsync?(handle: Buffer, cb: (err?: Error) => void): void
   read(handle: Buffer, buf: Buffer, offset: number, length: number, position: number, cb: (err: Error | undefined, bytesRead: number) => void): void
@@ -132,30 +135,6 @@ interface SftpLike {
   close(handle: Buffer, cb: (err?: Error) => void): void
   end(): void
 }
-
-/** SftpLike methods that send a request and answer through their last argument, a callback. */
-const SFTP_REQUEST_METHODS = [
-  'realpath',
-  'readdir',
-  'stat',
-  'lstat',
-  'mkdir',
-  'rmdir',
-  'unlink',
-  'rename',
-  'chmod',
-  'open',
-  'read',
-  'write',
-  'close',
-  'setstat'
-] as const
-
-/**
- * OpenSSH protocol extensions: guarded like the others when the SFTP object has them. ssh2's SFTP
- * always has them and throws synchronously when the server does not offer the extension.
- */
-const SFTP_OPTIONAL_REQUEST_METHODS = ['ext_openssh_rename', 'ext_openssh_fsync'] as const
 
 interface OpenSshTarget {
   target: string
@@ -424,9 +403,8 @@ async function createOpenSshSftpSession(sshTarget: OpenSshTarget): Promise<{
 
     // Writing to ssh after it died fails with EPIPE; without a listener that error kills the worker.
     // The EPIPE itself says nothing about why ssh ended: make sure 'close' follows and decide there.
-    // Before the session is ready, 'close' reports ssh's stderr, so a rejected host key is reported
-    // as such and never falls back to an ssh2 connection; afterwards, the transport rejects its
-    // pending requests.
+    // Before the session is ready, 'close' reports ssh's stderr (for example a rejected host key);
+    // afterwards, the transport rejects its pending requests.
     proc.stdin.on('error', () => {
       if (!proc.killed) proc.kill()
     })
@@ -732,54 +710,11 @@ export class SshSftpTransport implements RemoteTransport {
    * leaving callers such as transfers (and their queue slots) waiting forever.
    */
   private guardRequests(raw: SftpLike): SftpLike {
-    const guarded: Record<string, unknown> = {
-      on: raw.on.bind(raw),
-      once: raw.once.bind(raw),
-      end: raw.end.bind(raw)
-    }
-    const present = SFTP_OPTIONAL_REQUEST_METHODS.filter((name) => typeof raw[name] === 'function')
-    const optional = new Set<string>(present)
-    for (const name of [...SFTP_REQUEST_METHODS, ...present]) {
-      const original = raw[name] as (...args: unknown[]) => void
-      // ssh2 always has the extension methods and throws synchronously when the server did not
-      // advertise the extension: that throw is how callers detect "unsupported" and fall back, so
-      // it must stay synchronous instead of becoming a request error.
-      const rethrowSync = optional.has(name)
-      guarded[name] = (...args: unknown[]) => {
-        const callback = args[args.length - 1] as (err?: Error, ...rest: unknown[]) => void
-        if (this.closed) {
-          const err = this.closedError()
-          process.nextTick(() => callback(err))
-          return
-        }
-        let settled = false
-        const reject = (err: Error) => {
-          if (settled) return
-          settled = true
-          this.pendingRequests.delete(reject)
-          callback(err)
-        }
-        this.pendingRequests.add(reject)
-        args[args.length - 1] = (...result: unknown[]) => {
-          if (settled) return
-          settled = true
-          this.pendingRequests.delete(reject)
-          callback(...(result as [Error | undefined, ...unknown[]]))
-        }
-        try {
-          original.apply(raw, args)
-        } catch (err) {
-          if (rethrowSync) {
-            // Nothing was sent: forget the request without answering it, and let the caller see the throw.
-            settled = true
-            this.pendingRequests.delete(reject)
-            throw err
-          }
-          reject(err instanceof Error ? err : new Error(String(err)))
-        }
-      }
-    }
-    return guarded as unknown as SftpLike
+    return guardSftpRequests(raw, {
+      isClosed: () => this.closed,
+      closedError: () => this.closedError(),
+      pendingRequests: this.pendingRequests
+    })
   }
 
   private closedError(): Error {
