@@ -1,6 +1,6 @@
 {
   "name": "sftp-bridge",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "author": "Hygor Fragas <https://github.com/hygorfragas>",
   "homepage": "https://github.com/hygorfragas/sftp-bridge#readme",
   "repository": {

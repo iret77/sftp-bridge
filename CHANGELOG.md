@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1
+
+Brings the fork's main to exactly the code of the upstream PR chain hygorfragas/sftp-bridge#1 → #2 → #3 → #9 → #4 → #7 → #5 → #6 → #8 → #10 → #11. No behaviour changes for users beyond 0.4.0.
+
+### Fixed
+- The SFTP request guard now lives in its own module (`src/worker/sftp-request-guard.ts`) and has unit tests.
+- Two transfer tests ("pauses mid-download", "streams Remote A -> Remote B") now pause deterministically instead of racing the clock. They used to fail under host load.
+- Tests that open SSH connections run with an isolated HOME and a stand-in `ssh` on PATH, so they never touch the real `~/.ssh`.
+
 ## 0.4.0
 
 Fork release combining the changes offered upstream in hygorfragas/sftp-bridge#1 to #11.
