@@ -28,7 +28,7 @@ exit 255
  * comes first on PATH; a test that needs its own fake ssh puts it in front of this one. Tests never
  * read or write the real ~/.ssh (node:test runs each test file in its own process).
  */
-const root = await mkdtemp(join(tmpdir(), 'sftp-bridge-test-env-'))
+const root = await mkdtemp(join(tmpdir(), 'sftp-commander-test-env-'))
 const home = join(root, 'home')
 const bin = join(root, 'bin')
 await mkdir(home)

@@ -4,10 +4,10 @@ export default {
   'worker.status.activeTooltip': 'Active transfers: {running} running, {queued} queued',
   'worker.status.errors_one': 'SFTP · {count} error',
   'worker.status.errors_other': 'SFTP · {count} errors',
-  'worker.status.errorsTooltip': 'Some SFTP Bridge transfers failed',
+  'worker.status.errorsTooltip': 'Some SFTP Commander transfers failed',
   'worker.status.paused_one': 'SFTP · {count} paused',
   'worker.status.paused_other': 'SFTP · {count} paused',
-  'worker.status.pausedTooltip': 'SFTP Bridge transfers are paused',
+  'worker.status.pausedTooltip': 'SFTP Commander transfers are paused',
   'worker.status.remoteToRemoteTooltip': 'Remote ⇄ remote active: {left} and {right}',
   'worker.status.connectedTooltip': 'Connected to {host} ({online})',
   'worker.status.hostsOnline_one': '{count} host online',
@@ -19,8 +19,8 @@ export default {
   'worker.status.hostsReady_other': '{count} hosts ready: {hosts}',
 
   // Notification when the transfer queue settles
-  'worker.notify.failedTitle': 'SFTP Bridge — some transfers failed',
-  'worker.notify.doneTitle': 'SFTP Bridge — done',
+  'worker.notify.failedTitle': 'SFTP Commander — some transfers failed',
+  'worker.notify.doneTitle': 'SFTP Commander — done',
   'worker.notify.failedBody': '{completed}, {failed}.',
   'worker.notify.completed_one': '{count} completed',
   'worker.notify.completed_other': '{count} completed',

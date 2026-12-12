@@ -199,7 +199,7 @@ function isFinal(status: TransferItem['status']): boolean {
 // Bug: cancel deleted the .part file but kept the resume offset, so "Start" on a cancelled upload
 // reopened the missing part without truncation and wrote from the old offset, leaving zeros in front.
 test('restarting a cancelled upload writes the whole file, not a zero-filled hole', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-cancel-up-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-cancel-up-'))
   try {
     const transport = createMemoryTransport(4)
     const payload = patterned(1024 * 1024)
@@ -231,7 +231,7 @@ test('restarting a cancelled upload writes the whole file, not a zero-filled hol
 })
 
 test('restarting a cancelled download starts over instead of failing on the deleted .part file', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-cancel-down-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-cancel-down-'))
   try {
     const transport = createMemoryTransport(4)
     const payload = patterned(1024 * 1024, 2)
@@ -261,7 +261,7 @@ test('restarting a cancelled download starts over instead of failing on the dele
 // Bug: pause/cancel set the status at once, but the old run kept going until its in-flight packets
 // returned; a quick resume cleared the abort flag and pump() started a second run on the same file.
 test('pause followed by an immediate resume never runs two copies of one transfer', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-pause-race-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-pause-race-'))
   try {
     const transport = createMemoryTransport(15)
     const payload = patterned(4 * 1024 * 1024, 3)
@@ -297,7 +297,7 @@ test('pause followed by an immediate resume never runs two copies of one transfe
 })
 
 test('cancel followed by an immediate restart waits for the old run and its cleanup', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-cancel-race-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-cancel-race-'))
   try {
     const transport = createMemoryTransport(15)
     const payload = patterned(4 * 1024 * 1024, 4)
@@ -326,7 +326,7 @@ test('cancel followed by an immediate restart waits for the old run and its clea
 })
 
 test('cancelling a paused transfer whose run is still draining keeps the restart intact', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-pause-cancel-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-pause-cancel-'))
   try {
     const transport = createMemoryTransport(15)
     const payload = patterned(4 * 1024 * 1024, 5)
@@ -358,7 +358,7 @@ test('cancelling a paused transfer whose run is still draining keeps the restart
 // Bug: a single-file download or remote->remote copy used the size from the directory listing, so a
 // file that had grown since was silently cut to the old size and reported as completed.
 test('a single-file download copies the current file, not the size from the listing', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-grown-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-grown-'))
   try {
     const transport = createMemoryTransport(2)
     const payload = patterned(300 * 1024, 6)
@@ -412,7 +412,7 @@ test('a remote-to-remote copy copies the current file, not the size from the lis
 })
 
 test('a download keeps reading until EOF when the file grows during the transfer', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-growing-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-growing-'))
   try {
     const transport = createMemoryTransport(2)
     const initial = patterned(200 * 1024, 8)

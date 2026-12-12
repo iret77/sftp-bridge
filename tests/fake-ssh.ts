@@ -51,7 +51,7 @@ exit 255
 `
 
 export async function installFakeSsh(): Promise<FakeSsh> {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-fake-ssh-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-fake-ssh-'))
   const binDir = join(dir, 'bin')
   const configDir = join(dir, 'config')
   await mkdir(binDir)

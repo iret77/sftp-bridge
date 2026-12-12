@@ -258,7 +258,7 @@ async function replaceLocalFile(filePath: string, data: Buffer): Promise<void> {
   }
 
   const mode = original.mode & 0o7777
-  const tmp = join(dirname(target), `.${basename(target)}.${randomBytes(6).toString('hex')}.sftp-bridge.tmp`)
+  const tmp = join(dirname(target), `.${basename(target)}.${randomBytes(6).toString('hex')}.sftp-commander.tmp`)
   let fh: Awaited<ReturnType<typeof open>>
   try {
     fh = await open(tmp, 'wx', mode)

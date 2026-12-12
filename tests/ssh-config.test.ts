@@ -98,7 +98,7 @@ test('resolveSshConfig runs ssh -G with the connection options, caches per targe
     const gCalls = (await fake.calls()).filter((c) => c[0] === '-G')
     assert.deepEqual(gCalls, [['-G', '-p', '2222', '-l', 'carol', 'cache.invalid']], 'one ssh -G call per target')
   })
-  const emptyBin = await mkdtemp(join(tmpdir(), 'sftp-bridge-no-ssh-'))
+  const emptyBin = await mkdtemp(join(tmpdir(), 'sftp-commander-no-ssh-'))
   try {
     await withEnv({ PATH: emptyBin }, async () => {
       assert.equal(await resolveSshConfig([], 'no-ssh.invalid'), null)
@@ -131,7 +131,7 @@ test('saved OpenSSH-mode hosts never contribute the hidden default username; typ
 
 /** Sets env vars (HOME in a fresh temp dir, the fake ssh on PATH) for the duration of `fn`. */
 async function withEnv(extra: Record<string, string | undefined>, fn: (home: string) => Promise<void>): Promise<void> {
-  const home = await mkdtemp(join(tmpdir(), 'sftp-bridge-cfg-home-'))
+  const home = await mkdtemp(join(tmpdir(), 'sftp-commander-cfg-home-'))
   const env: Record<string, string | undefined> = {
     HOME: home,
     SSH_AUTH_SOCK: undefined,
@@ -541,7 +541,7 @@ test('E2E: without a usable ssh configuration the local account name is used, ne
 
 test('E2E: an Orca VPN server without username tries one login name (from its alias) and inherits the alias\'s strict checking', async () => {
   const port = await closedPort()
-  const orcaDir = await mkdtemp(join(tmpdir(), 'sftp-bridge-fake-orca-'))
+  const orcaDir = await mkdtemp(join(tmpdir(), 'sftp-commander-fake-orca-'))
   try {
     // Fake Orca CLI: one connected Remote Server reachable over a VPN IP.
     const orcaCli = join(orcaDir, 'orca')

@@ -176,7 +176,7 @@ export default function activate(orca: OrcaWorkerApi): void {
         !profile.needsSshBinding &&
         !manuallyDisconnected.has(profile.id)
       ) {
-        // Already connected in Orca -> automatically available & connected in SFTP Bridge!
+        // Already connected in Orca -> automatically available & connected in SFTP Commander!
         if (!cur || cur.state === 'disconnected' || (cur.state === 'connecting' && cur.source === 'orca')) {
           hostStates.set(profile.id, {
             hostId: profile.id,
@@ -397,7 +397,7 @@ export default function activate(orca: OrcaWorkerApi): void {
 
     let text = 'SFTP'
     let tone: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' = 'neutral'
-    let tooltip = 'SFTP Bridge'
+    let tooltip = 'SFTP Commander'
 
     if (activeTotal > 0) {
       const running = snapshot.items.filter((i) => i.status === 'running')
@@ -1390,7 +1390,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   }, 10_000)
   activeHostPollTimer.unref?.()
 
-  orca.log('SFTP Bridge worker activated')
+  orca.log('SFTP Commander worker activated')
 }
 
 /** Maps a task's result, keeping its cancel. */

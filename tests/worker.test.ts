@@ -7,7 +7,7 @@ import * as workerMod from '../dist/worker.mjs'
 import { compressJob, extractJob } from './helpers/archive-jobs.ts'
 
 test('worker handles local FS, quick editor, compress/extract, bookmarks and commands', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-worker-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-worker-'))
   try {
     const worker = await mountWorker(workerMod, {
       host: mockHost({
@@ -30,13 +30,13 @@ test('worker handles local FS, quick editor, compress/extract, bookmarks and com
       side: 'local',
       parentPath: join(dir, 'docs'),
       name: 'notes.md',
-      content: '# Hello SFTP Bridge'
+      content: '# Hello SFTP Commander'
     })
 
     // Read & edit with quick editor
     const doc = await worker.request('editor.read', { side: 'local', path: fileRes.createdPath })
     assert.equal(doc.name, 'notes.md')
-    assert.equal(doc.content, '# Hello SFTP Bridge')
+    assert.equal(doc.content, '# Hello SFTP Commander')
 
     await worker.request('editor.write', {
       side: 'local',

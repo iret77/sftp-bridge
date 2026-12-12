@@ -151,7 +151,7 @@ async function waitFor(predicate: () => boolean, timeoutMs = 4000): Promise<void
 }
 
 test('TransferManager pauses mid-download and resumes from exact byte offset', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-tx-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-tx-'))
   try {
     const transport = createMemoryTransport(8)
     // 256 KB payload -> 4 chunks of 64 KB
@@ -198,7 +198,7 @@ test('TransferManager pauses mid-download and resumes from exact byte offset', a
 })
 
 test('TransferManager respects priority and queue reordering (top/up/down)', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-prio-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-prio-'))
   try {
     const transport = createMemoryTransport(15)
     for (const name of ['a.bin', 'b.bin', 'c.bin']) {
@@ -245,7 +245,7 @@ test('TransferManager respects priority and queue reordering (top/up/down)', asy
 })
 
 test('TransferManager cancel removes temporary .part file', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-cancel-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-cancel-'))
   try {
     const transport = createMemoryTransport(15)
     transport.files.set('/remote/cancel.bin', Buffer.alloc(256 * 1024, 0x42))
@@ -284,7 +284,7 @@ test('TransferManager cancel removes temporary .part file', async () => {
 })
 
 test('TransferManager creates .bak backup before overwriting when backupBeforeOverwrite is enabled', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-bak-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-bak-'))
   try {
     const transport = createMemoryTransport(2)
     transport.files.set('/remote/AGENTS.md', Buffer.from('NEW REMOTE CONTENT'))
@@ -382,7 +382,7 @@ test('TransferManager streams Remote A -> Remote B in memory with pause/resume a
 })
 
 test('TransferManager pipelines large files (>512 KB) to bypass high-RTT stop-and-wait latency', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-pipe-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-pipe-'))
   try {
     // Simulate 35 ms network RTT per writeChunk; 2 MB sequential would take >= 560ms (16x35ms),
     // while 24x pipelined 128 KB chunks finishes in ~1-2 RTTs (< 200ms)!

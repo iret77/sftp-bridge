@@ -1803,7 +1803,7 @@ function App() {
                     : t('app.header.status.none')
               }
             />
-            <span class="header-title">{viewportWidth < 290 ? 'SFTP' : 'SFTP Bridge'}</span>
+            <span class="header-title">{viewportWidth < 290 ? 'SFTP' : 'SFTP Commander'}</span>
             {viewportWidth >= 430 && (
               <button
                 class={`header-conn-pill ${connectionsOpen ? 'active' : ''}`}

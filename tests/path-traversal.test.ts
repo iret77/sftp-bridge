@@ -121,7 +121,7 @@ test('isSafeEntryName accepts single segments only', () => {
 })
 
 test('folder download refuses a server-supplied "../" name and writes nothing outside the target', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-trav-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-trav-'))
   try {
     const out = join(dir, 'out')
     await mkdir(out)
@@ -155,7 +155,7 @@ test('folder download refuses a server-supplied "../" name and writes nothing ou
 })
 
 test('single-item download refuses a "../" name from the panel', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-trav-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-trav-'))
   try {
     const out = join(dir, 'out')
     await mkdir(out)
@@ -209,7 +209,7 @@ test('remote-to-remote folder copy refuses a "../" name and writes nothing outsi
 })
 
 test('folder download still copies legitimate dot-prefixed names', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-trav-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-trav-'))
   try {
     const listing = new Map([['/srv/pkg', [fileEntry('/srv/pkg', '..foo', 1), fileEntry('/srv/pkg', '.env', 1)]]])
     const contents = new Map([
@@ -340,7 +340,7 @@ async function startHostileSftpServer() {
 }
 
 test('E2E: a hostile SFTP server cannot make a download write outside the target folder', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-trav-e2e-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-trav-e2e-'))
   const srv = await startHostileSftpServer()
   let worker: Awaited<ReturnType<typeof mountWorker>> | undefined
   try {

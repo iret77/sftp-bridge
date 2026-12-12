@@ -78,7 +78,7 @@ const tempLeftovers = async (dir: string) =>
 const readText = (...parts: string[]) => readFile(join(...parts), 'utf8')
 
 test('extract: "keep" keeps existing files, "overwrite" replaces them, the check lists them (zip, tar.*)', async () => {
-  await withWorker('sftp-bridge-extract-', async (worker, root) => {
+  await withWorker('sftp-commander-extract-', async (worker, root) => {
     const { work, archives } = await archiveFixture(root)
     for (const [kind, archivePath] of Object.entries(archives)) {
       await resetLocalCopy(work)
@@ -137,7 +137,7 @@ test('extract: "keep" keeps existing files, "overwrite" replaces them, the check
 })
 
 test('extract check: entry names are untrusted - "/" prefix checked as relative, ".." counted, nothing executed', async () => {
-  await withWorker('sftp-bridge-extract-', async (worker, root) => {
+  await withWorker('sftp-commander-extract-', async (worker, root) => {
     const work = join(root, 'work')
     await mkdir(join(work, 'dir'), { recursive: true })
     await writeFile(join(work, 'abs.txt'), 'x')
@@ -168,7 +168,7 @@ test('extract check: entry names are untrusted - "/" prefix checked as relative,
 })
 
 test('extract: a single .gz never truncates the existing file, also when gzip fails', async () => {
-  await withWorker('sftp-bridge-gz-', async (worker, root) => {
+  await withWorker('sftp-commander-gz-', async (worker, root) => {
     // Broken archive: gzip fails; the existing file must survive even in overwrite mode.
     await writeFile(join(root, 'data.txt'), 'precious')
     await writeFile(join(root, 'data.txt.gz'), 'this is not gzip data')
@@ -194,7 +194,7 @@ test('extract: a single .gz never truncates the existing file, also when gzip fa
 })
 
 test('compress: "replace" builds a fresh archive - zip never adds to the old one', async () => {
-  await withWorker('sftp-bridge-compress-', async (worker, root) => {
+  await withWorker('sftp-commander-compress-', async (worker, root) => {
     await mkdir(join(root, 'docs'))
     await writeFile(join(root, 'docs', 'a.txt'), 'A')
     await writeFile(join(root, 'other.txt'), 'O')
@@ -213,7 +213,7 @@ test('compress: "replace" builds a fresh archive - zip never adds to the old one
 })
 
 test('compress: an existing archive is never touched without "replace"; the check suggests a free name', async () => {
-  await withWorker('sftp-bridge-compress-', async (worker, root) => {
+  await withWorker('sftp-commander-compress-', async (worker, root) => {
     await mkdir(join(root, 'docs'))
     await writeFile(join(root, 'docs', 'a.txt'), 'A')
     await writeFile(join(root, 'other.txt'), 'O')
@@ -240,7 +240,7 @@ test('compress: an existing archive is never touched without "replace"; the chec
 })
 
 test('compress: the archive can never replace one of its own inputs', async () => {
-  await withWorker('sftp-bridge-compress-', async (worker, root) => {
+  await withWorker('sftp-commander-compress-', async (worker, root) => {
     execFileSync('sh', ['-c', 'printf payload > p.txt && tar -czf x.tar.gz p.txt'], { cwd: root })
     const before = await readFile(join(root, 'x.tar.gz'))
     const base = { side: 'local' as const, cwd: root, names: ['x.tar.gz'], archiveName: 'x.tar.gz', format: 'tar.gz' as const }
@@ -253,7 +253,7 @@ test('compress: the archive can never replace one of its own inputs', async () =
 })
 
 test('compress: a failed run leaves the old archive intact and no partial file behind', async () => {
-  await withWorker('sftp-bridge-compress-', async (worker, root) => {
+  await withWorker('sftp-commander-compress-', async (worker, root) => {
     await mkdir(join(root, 'docs'))
     await writeFile(join(root, 'docs', 'a.txt'), 'A')
     await writeFile(join(root, 'other.txt'), 'O')
@@ -275,7 +275,7 @@ test('compress: a failed run leaves the old archive intact and no partial file b
 test('remote (ssh2 exec): extract check, keep/overwrite, .gz failure and compress conflicts', async () => {
   const srv = await startExecSshServer()
   try {
-    await withWorker('sftp-bridge-remote-archive-', async (worker, root) => {
+    await withWorker('sftp-commander-remote-archive-', async (worker, root) => {
       const saved = await worker.request('hosts.save', {
         name: 'Archive exec test',
         hostname: '127.0.0.1',

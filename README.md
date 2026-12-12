@@ -1,10 +1,12 @@
-# SFTP Bridge — Plugin for Orca IDE
+# SFTP Commander — Plugin for Orca IDE
 
 **English** · [Português (Brasil)](./README.pt-BR.md)
 
-[Open in Orca (Community Catalog)](https://orca.dev/plugins/hygorfragas.sftp-bridge?catalog=community) · [Repository](https://github.com/hygorfragas/sftp-bridge) · Developed by **[Hygor Fragas](https://github.com/hygorfragas)**
+[Open in Orca (Community Catalog)](https://orca.dev/plugins/iret77.sftp-commander?catalog=community) · [Repository](https://github.com/iret77/sftp-commander)
 
-![SFTP Bridge Cover](./assets/cover.png)
+SFTP Commander is a dual-pane SFTP file manager for Orca, in the spirit of the classic two-panel commanders. It is based on **[SFTP Bridge](https://github.com/hygorfragas/sftp-bridge) by [Hygor Fragas](https://github.com/hygorfragas)** — thank you, Hygor, for the groundwork. See [Credits](#credits) for what changed.
+
+![SFTP Commander Cover](./assets/cover.png)
 
 SFTP bridge built into the **Orca IDE** sidebar with unified support for:
 - **SSH hosts** configured in Orca (`orca host list`) and in `~/.ssh/config` (inheriting `ProxyJump`, `IdentityFile`, `ssh-agent` and VPN routes)
@@ -17,7 +19,7 @@ SFTP bridge built into the **Orca IDE** sidebar with unified support for:
   - Opens in **`Local × Remote`** by default; hover over the header of either pane (`LOCAL ⌄` or `REMOTE ⌄`) to switch its source to any other server and transfer files directly **between two remote servers** (SSH, Remote Orca Server via VPN/tunnel or manual, in either direction).
   - **Remote ⇄ Remote** transfers stream directly in memory (64 KB blocks) without temporary files on the local disk, while keeping **exact pause/resume**, **visual diff** and **`.bak` backup**.
 - **Automatic sync with Orca + Connections Manager:**
-  - Hosts and Remote Orca Servers already connected in Orca are automatically ready (🟢) in SFTP Bridge, with background sync (detects new hosts, reconnects and disconnects automatically).
+  - Hosts and Remote Orca Servers already connected in Orca are automatically ready (🟢) in SFTP Commander, with background sync (detects new hosts, reconnects and disconnects automatically).
   - Dedicated **SFTP Connections & Hosts manager (`🖥️`)** and **Quick Hub (`⚡` / status bar)** with an always-pinned top bar, live status (🟢 connected · 🟡 reconnecting · 🔴 disconnected) and `Left`/`Right` indicators for the hosts in use.
 - **Smart responsive layout (Tabs ↔ Menu ↔ Split):**
   - **Split mode (`>= 520px`, Electerm style):** side-by-side panes with a resizable divider, **synchronized navigation (`🔗 Sync`)**, drag and drop between panes, **drag straight from the macOS Finder** to upload, and a prominent transfers button/drawer.
@@ -25,7 +27,7 @@ SFTP bridge built into the **Orca IDE** sidebar with unified support for:
 - **Full session persistence:** remembers both panes' endpoints, the local and per-host remote folders, layout, divider and `Sync` state when you leave and return to the panel.
 - **Maximum overwrite safety:** automatic conflict detection for uploads, downloads and remote-to-remote transfers with the **destination server explicitly highlighted** (even when the paths are identical), **line-by-line visual diff**, and the options **Create a `.bak` backup before replacing**, **Rename and keep both** or **Skip conflicting files**.
 
-![Remote-to-Remote Conflict & Diff Preview](./assets/screenshot-remote-diff.png)
+![SFTP Commander transfer queue](./assets/screenshot.png)
 - **Complete transfer queue:** pause, start/resume from the exact byte (`.orca-sftp.part`), stop/cancel, priority (high, normal, low), reordering (top, up, down), speed, ETA and an item in Orca's status bar.
 - **Recursive search in subfolders:** finds files in deep directories both locally and remotely (`find`) and opens them straight in the editor or preview.
 - **Live log viewer (`tail -f`):** follow remote or local logs as they stream, with a real-time filter, scroll pause and line wrapping.
@@ -46,6 +48,19 @@ orca plugin inspect ./plugin --json
 
 Translations live in `src/shared/i18n/locales/<locale>/`; English (`en`) is the source catalog, and every other locale must define the same keys and placeholders (checked by the type checker and `tests/i18n.test.ts`). To add a language, copy the `en` folder, translate it and register the locale in `src/shared/i18n/index.ts`.
 
+## Credits
+
+SFTP Commander started as a fork of [SFTP Bridge](https://github.com/hygorfragas/sftp-bridge) by [Hygor Fragas](https://github.com/hygorfragas), released under the MIT License. All of its features come from his work. Many thanks for building it and sharing it as open source.
+
+This version adds:
+- localization (English, Português (Brasil), Español, Deutsch);
+- security fixes: host-key verification, and protection against server-supplied file names writing outside the download folder;
+- data-loss fixes: rename, new file, backups, editor saves, transfer queue;
+- confirmation before extracting or compressing over existing files, and cancellable archive jobs;
+- respect for your `~/.ssh/config` host-key and user settings.
+
+All of these changes were offered upstream as pull requests ([hygorfragas/sftp-bridge#1–#11](https://github.com/hygorfragas/sftp-bridge/pulls)). This project is a continuation for users who want them now, not a replacement for the original.
+
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT — see [LICENSE](./LICENSE). Original work © Hygor Fragas and the SFTP Bridge contributors.

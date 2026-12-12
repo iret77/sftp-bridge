@@ -137,7 +137,7 @@ Block = 0
 `
 
 async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-archive-cmd-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-archive-cmd-'))
   try {
     await fn(dir)
   } finally {

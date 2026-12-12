@@ -142,7 +142,7 @@ export function QuickHubPopover(props: QuickHubPopoverProps) {
       <div class="hub-header">
         <div class="hub-header-left">
           <span class={`status-dot ${dotClass(overallDot)}`} />
-          <span class="hub-title">SFTP Bridge</span>
+          <span class="hub-title">SFTP Commander</span>
         </div>
         <div class="hub-header-right">
           <span class="hub-subtitle" title={`${leftName} ⇄ ${rightName}`}>

@@ -1,27 +1,27 @@
 {
   "manifestVersion": 2,
-  "id": "sftp-bridge",
-  "name": "SFTP Bridge",
-  "version": "0.4.1",
+  "id": "sftp-commander",
+  "name": "SFTP Commander",
+  "version": "0.5.0",
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
-    "alt": "SFTP Bridge dual-pane SFTP browser showing Local and Remote directories with live transfer queue"
+    "alt": "SFTP Commander dual-pane SFTP file manager showing local and remote folders and the transfer queue"
   },
   "screenshots": [
     {
-      "path": "assets/screenshot-remote-diff.png",
-      "alt": "Remote-to-remote SFTP transfer conflict modal comparing source and destination hosts with visual diff and .bak backup option",
-      "caption": "Direct Remote ⇄ Remote transfer with the destination host clearly highlighted, visual diff and automatic .bak backup"
+      "path": "assets/screenshot.png",
+      "alt": "SFTP Commander with local and remote panes and an upload in the transfer queue",
+      "caption": "Two panes, one queue: upload, download and copy between remote servers with pause, resume and conflict checks"
     }
   ],
-  "description": "Dual-pane and tabbed SFTP browser for Orca SSH hosts and Remote Orca Servers with Remote-to-Remote streaming, pause/resume priority transfer queue, diff/backup conflict guard, live log tail, and quick editor.",
+  "description": "Dual-pane and tabbed SFTP browser for Orca SSH hosts and Remote Orca Servers with Remote-to-Remote streaming, pause/resume priority transfer queue, diff/backup conflict guard, live log tail, and quick editor. Based on SFTP Bridge by Hygor Fragas.",
   "author": {
-    "name": "Hygor Fragas",
-    "url": "https://github.com/hygorfragas"
+    "name": "Christian Wendler",
+    "url": "https://github.com/iret77"
   },
-  "repository": "https://github.com/hygorfragas/sftp-bridge",
-  "homepage": "https://github.com/hygorfragas/sftp-bridge#readme",
+  "repository": "https://github.com/iret77/sftp-commander",
+  "homepage": "https://github.com/iret77/sftp-commander#readme",
   "license": "MIT",
   "engines": {
     "orca": ">=1.4.248"
@@ -32,8 +32,8 @@
   "contributes": {
     "panels": [
       {
-        "id": "sftp-bridge",
-        "title": "SFTP Bridge",
+        "id": "sftp-commander",
+        "title": "SFTP Commander",
         "icon": "folder",
         "entry": "panel/index.html",
         "ui": "html"
@@ -45,26 +45,26 @@
         "text": "SFTP",
         "icon": "folder",
         "tone": "neutral",
-        "tooltip": "SFTP Bridge — connection and transfer status",
+        "tooltip": "SFTP Commander — connection and transfer status",
         "command": "sftp.status"
       }
     ],
     "commands": [
       {
         "id": "sftp.status",
-        "title": "SFTP Bridge: Show queue status"
+        "title": "SFTP Commander: Show queue status"
       },
       {
         "id": "sftp.pauseAll",
-        "title": "SFTP Bridge: Pause all transfers"
+        "title": "SFTP Commander: Pause all transfers"
       },
       {
         "id": "sftp.resumeAll",
-        "title": "SFTP Bridge: Resume all transfers"
+        "title": "SFTP Commander: Resume all transfers"
       },
       {
         "id": "sftp.refreshHosts",
-        "title": "SFTP Bridge: Refresh Orca and SSH host list"
+        "title": "SFTP Commander: Refresh Orca and SSH host list"
       }
     ],
     "events": [
@@ -79,8 +79,14 @@
         "description": "Tabs (best for a narrow sidebar) or a split view in the style of Electerm.",
         "type": "string",
         "default": "tabs",
-        "enum": ["tabs", "split"],
-        "enumLabels": ["Tabs (Local / Remote / Transfers)", "Split (Local | Remote)"]
+        "enum": [
+          "tabs",
+          "split"
+        ],
+        "enumLabels": [
+          "Tabs (Local / Remote / Transfers)",
+          "Split (Local | Remote)"
+        ]
       },
       {
         "key": "maxConcurrentTransfers",
@@ -104,8 +110,14 @@
         "description": "Format preselected when compressing files or folders.",
         "type": "string",
         "default": "zip",
-        "enum": ["zip", "tar.gz"],
-        "enumLabels": ["ZIP (.zip)", "TAR GZIP (.tar.gz)"]
+        "enum": [
+          "zip",
+          "tar.gz"
+        ],
+        "enumLabels": [
+          "ZIP (.zip)",
+          "TAR GZIP (.tar.gz)"
+        ]
       },
       {
         "key": "notifyOnQueueComplete",

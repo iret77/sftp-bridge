@@ -16,7 +16,7 @@ const { STATUS_CODE } = require('ssh2/lib/protocol/SFTP.js') as { STATUS_CODE: R
 
 // The ssh2 transport records unknown hosts in ~/.ssh/known_hosts: point HOME at a temp dir so these
 // tests never read or write the real one (node:test runs each test file in its own process).
-const isolatedHome = await mkdtemp(join(tmpdir(), 'sftp-bridge-e2e-home-'))
+const isolatedHome = await mkdtemp(join(tmpdir(), 'sftp-commander-e2e-home-'))
 process.env.HOME = isolatedHome
 after(() => rm(isolatedHome, { recursive: true, force: true }))
 // The ssh2 transport asks `ssh -G` for the user's host key settings: put a fake `ssh` first on
@@ -258,7 +258,7 @@ async function waitUntil(fn: () => Promise<boolean>, timeoutMs = 6000): Promise<
 }
 
 test('E2E: full SFTP lifecycle, errors, capabilities, Finder chunked upload, diff/bak, preview & events', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-e2e-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-e2e-'))
   const sftpSrv = await startTestSftpServer()
 
   try {
@@ -539,7 +539,7 @@ test('E2E: multi-host live hostStates + Remote A <-> Remote B streaming transfer
 })
 
 test('E2E: pipelined upload & download of >1MB binary over real SFTP v3 preserves byte integrity', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-e2e-pipe-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-e2e-pipe-'))
   const srv = await startTestSftpServer()
   try {
     const size = 1500 * 1024 // 1.5 MB (> 512 KB pipeline threshold)
@@ -629,7 +629,7 @@ async function withTestWorker(fn: (worker: TestWorker) => Promise<void>): Promis
 }
 
 test('E2E: rename, new file and new folder never overwrite existing entries (local + remote)', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-e2e-noclobber-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-e2e-noclobber-'))
   const srv = await startTestSftpServer()
   try {
     await withTestWorker(async (worker) => {
@@ -727,7 +727,7 @@ test('E2E: rename, new file and new folder never overwrite existing entries (loc
 })
 
 test('E2E: backups never replace an existing backup, and a confirmed overwrite still replaces the target', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-e2e-bak-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-e2e-bak-'))
   const srv = await startTestSftpServer()
   const stamps = backupStampsAroundNow()
   try {

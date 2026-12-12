@@ -1218,7 +1218,7 @@ export class SshSftpTransport implements RemoteTransport {
     const dir = posixDirname(target)
     const base = posixBasename(target)
     const tag = randomBytes(6).toString('hex')
-    const tmp = posixJoin(dir, `.${base}.${tag}.sftp-bridge.tmp`)
+    const tmp = posixJoin(dir, `.${base}.${tag}.sftp-commander.tmp`)
 
     let handle: Buffer
     try {
@@ -1280,7 +1280,7 @@ export class SshSftpTransport implements RemoteTransport {
     } catch {
       // destination exists on a server that does not overwrite
     }
-    const backup = posixJoin(dir, `.${base}.${tag}.sftp-bridge.bak`)
+    const backup = posixJoin(dir, `.${base}.${tag}.sftp-commander.bak`)
     try {
       await this.plainRename(target, backup)
     } catch (err) {

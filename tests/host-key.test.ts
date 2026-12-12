@@ -144,7 +144,7 @@ test('known key types are offered first so the server presents its recorded key'
 })
 
 test('unknown host is recorded in known_hosts (0700 dir, 0600 file) and matches afterwards; mismatch is not recorded', async () => {
-  const home = await mkdtemp(join(tmpdir(), 'sftp-bridge-kh-'))
+  const home = await mkdtemp(join(tmpdir(), 'sftp-commander-kh-'))
   try {
     const path = join(home, '.ssh', 'known_hosts')
     const check = await prepareHostKeyCheck('192.0.2.7', 2200, ['ssh-ed25519'], path)
@@ -259,7 +259,7 @@ after(() => fakeSsh.cleanup())
 
 /** Runs `fn` with HOME (and so ~/.ssh/known_hosts) pointing at a fresh temp dir; the real ~/.ssh is never touched. */
 async function withTempHome(fn: (home: string) => Promise<void>, extraEnv: Record<string, string | undefined> = {}): Promise<void> {
-  const home = await mkdtemp(join(tmpdir(), 'sftp-bridge-hk-home-'))
+  const home = await mkdtemp(join(tmpdir(), 'sftp-commander-hk-home-'))
   const env = { HOME: home, SSH_AUTH_SOCK: undefined, ...fakeSsh.env, ...extraEnv }
   const saved: Record<string, string | undefined> = {}
   for (const [k, v] of Object.entries(env)) {
@@ -395,7 +395,7 @@ test('E2E: keyboard-interactive sends the password only to the password prompt',
 
 test('E2E: when OpenSSH rejects the host key, the plugin does not fall back to an ssh2 connection', async () => {
   const srv = await startServer('any')
-  const binDir = await mkdtemp(join(tmpdir(), 'sftp-bridge-hk-bin-'))
+  const binDir = await mkdtemp(join(tmpdir(), 'sftp-commander-hk-bin-'))
   try {
     // Stand-in for `ssh` that fails exactly like OpenSSH on a changed host key.
     const fakeSsh = join(binDir, 'ssh')

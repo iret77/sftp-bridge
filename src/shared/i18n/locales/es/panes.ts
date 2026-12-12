@@ -91,7 +91,7 @@ export default {
   'panes.editor.readOnlyNotUtf8': 'Solo lectura: no es texto UTF-8 válido',
 
   // QuickHubPopover
-  'panes.hub.ariaLabel': 'Centro de SFTP Bridge',
+  'panes.hub.ariaLabel': 'Centro de SFTP Commander',
   'panes.hub.transfersHeading': 'Transferencias · {summary}',
   'panes.hub.viewQueue': 'Ver cola',
   'panes.hub.pauseAll': 'Pausar todo',

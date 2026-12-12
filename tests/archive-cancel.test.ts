@@ -22,7 +22,7 @@ const REAL_TAR = execFileSync('/bin/sh', ['-c', 'command -v tar'], { encoding: '
  * Everything still alive is killed and PATH restored afterwards, also when an assertion failed.
  */
 async function withFakeTools(fn: (ctx: { root: string; bin: string; pidsFile: string }) => Promise<void>): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), 'sftp-bridge-cancel-'))
+  const root = await mkdtemp(join(tmpdir(), 'sftp-commander-cancel-'))
   const bin = join(root, 'bin')
   await mkdir(bin)
   const pidsFile = join(root, 'pids')

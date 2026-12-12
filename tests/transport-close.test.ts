@@ -176,7 +176,7 @@ async function settleWithin(p: Promise<unknown>, ms: number): Promise<'resolved'
 async function runStalledDownloads(
   closeConnection: (worker: Worker, hostId: string, server: Awaited<ReturnType<typeof startServer>>) => Promise<void>
 ): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-close-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-close-'))
   const opts = { holdReads: true }
   const server = await startServer(opts)
   let mounted: Worker | null = null
@@ -291,7 +291,7 @@ process.stdin.on('data', (d) => {
 // OpenSSH mode: writing to ssh after it closed its stdin fails with EPIPE, which crashed the worker
 // without an 'error' listener; requests sent after ssh had exited were dropped and never answered.
 test('OpenSSH mode survives EPIPE and ends the transfer as error once ssh is gone', async () => {
-  const fakeDir = await mkdtemp(join(tmpdir(), 'sftp-bridge-fake-ssh-'))
+  const fakeDir = await mkdtemp(join(tmpdir(), 'sftp-commander-fake-ssh-'))
   const oldPath = process.env.PATH
   const marker = join(fakeDir, 'read-received')
   let mounted: Worker | null = null

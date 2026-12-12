@@ -21,7 +21,7 @@ const MARKER_RE = /[0-9a-f]{16} PID /
  * (`exec`, same PID). Whatever is still alive is killed afterwards, also when an assertion failed.
  */
 async function withFakeTail(fn: (ctx: { root: string; log: string; pidsFile: string }) => Promise<void>): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), 'sftp-bridge-tail-'))
+  const root = await mkdtemp(join(tmpdir(), 'sftp-commander-tail-'))
   const bin = join(root, 'bin')
   await mkdir(bin)
   const pidsFile = join(root, 'pids')

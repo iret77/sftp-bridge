@@ -1,10 +1,12 @@
-# SFTP Bridge — Plugin para Orca IDE
+# SFTP Commander — Plugin para Orca IDE
 
 [English](./README.md) · **Português (Brasil)**
 
-[Abrir na Orca (Catálogo da Comunidade)](https://orca.dev/plugins/hygorfragas.sftp-bridge?catalog=community) · [Repositório](https://github.com/hygorfragas/sftp-bridge) · Desenvolvido por **[Hygor Fragas](https://github.com/hygorfragas)**
+[Abrir na Orca (Catálogo da Comunidade)](https://orca.dev/plugins/iret77.sftp-commander?catalog=community) · [Repositório](https://github.com/iret77/sftp-commander)
 
-![SFTP Bridge Cover](./assets/cover.png)
+O SFTP Commander é um gerenciador de arquivos SFTP de dois painéis para a Orca, no espírito dos clássicos "commanders" de dois painéis. Ele é baseado no **[SFTP Bridge](https://github.com/hygorfragas/sftp-bridge) de [Hygor Fragas](https://github.com/hygorfragas)** — obrigado, Hygor, pelo trabalho de base. Veja os [Créditos](#créditos) para o que mudou.
+
+![SFTP Commander Cover](./assets/cover.png)
 
 Ponte SFTP integrada à sidebar da **Orca IDE** com suporte unificado para:
 - **Hosts SSH** configurados na Orca (`orca host list`) e no `~/.ssh/config` (herdando `ProxyJump`, `IdentityFile`, `ssh-agent` e rotas de VPN)
@@ -17,7 +19,7 @@ Ponte SFTP integrada à sidebar da **Orca IDE** com suporte unificado para:
   - Abre por padrão em **`Local × Remoto`**, mas ao passar o mouse no cabeçalho de qualquer painel (`LOCAL ⌄` ou `REMOTO ⌄`), você pode trocar a origem para qualquer outro servidor e transferir arquivos diretamente **entre dois servidores remotos** (SSH, Servidor Orca Remoto via VPN/Túnel ou manual, em qualquer direção).
   - Transferências **Remoto ⇄ Remoto** fazem streaming direto em memória (blocos de 64 KB) sem arquivos temporários no disco local, mantendo **pause/resume exato**, **Diff visual** e **backup `.bak`**.
 - **Sincronização automática com a Orca + Gerenciador de Conexões:**
-  - Hosts e Servidores Orca Remotos já conectados na Orca ficam automaticamente prontos (🟢) no SFTP Bridge, com sincronização em segundo plano (detecta novos hosts, reconexões e desconexões automaticamente).
+  - Hosts e Servidores Orca Remotos já conectados na Orca ficam automaticamente prontos (🟢) no SFTP Commander, com sincronização em segundo plano (detecta novos hosts, reconexões e desconexões automaticamente).
   - Gerenciador dedicado de **Conexões e Hosts SFTP (`🖥️`)** e **Central Rápida (`⚡` / Status Bar)** com barra superior sempre fixa, status real ao vivo (🟢 conectado · 🟡 reconectando · 🔴 desconectado) e indicadores `Esq`/`Dir` dos hosts em uso.
 - **Responsividade inteligente (Abas ↔ Menu ↔ Dividido):**
   - **Modo Dividido (`>= 520px`, estilo Electerm):** painéis lado a lado com divisor redimensionável, **Navegação Sincronizada (`🔗 Sync`)**, drag-and-drop entre painéis, **arrastar direto do Finder do macOS** para upload e botão/gaveta de transferências em destaque.
@@ -25,7 +27,7 @@ Ponte SFTP integrada à sidebar da **Orca IDE** com suporte unificado para:
 - **Persistência completa de sessão:** lembra os endpoints dos dois painéis, pastas Local e Remota por host, layout, divisor e estado do `Sync` ao sair e voltar ao painel.
 - **Segurança máxima contra sobrescrita:** detecção automática de conflitos em uploads, downloads e transferências remoto-a-remoto com **destaque explícito do servidor de destino** (mesmo quando os caminhos são idênticos), **Diff visual linha a linha**, opção **Criar backup `.bak` antes de substituir**, **Renomear e manter ambos** ou **Pular conflitantes**.
 
-![Remote-to-Remote Conflict & Diff Preview](./assets/screenshot-remote-diff.png)
+![Fila de transferências do SFTP Commander](./assets/screenshot.png)
 - **Fila de Transferências completa:** pausar, iniciar/retomar do byte exato (`.orca-sftp.part`), parar/cancelar, prioridade (`Alta`, `Normal`, `Baixa`), reordenação (`Topo`, `Subir`, `Descer`), velocidade, ETA e item na Status Bar da Orca.
 - **Busca recursiva em subpastas (`Subpastas`):** localiza arquivos em diretórios profundos tanto no Local quanto no Remoto (`find`) e abre direto no editor ou preview.
 - **Visualizador de Logs ao Vivo (`tail -f`):** acompanhe logs remotos ou locais em streaming com filtro em tempo real, pausa de scroll e quebra de linha.
@@ -46,6 +48,19 @@ orca plugin inspect ./plugin --json
 
 As traduções ficam em `src/shared/i18n/locales/<idioma>/`; o inglês (`en`) é o catálogo de origem, e cada outro idioma deve definir as mesmas chaves e placeholders (verificado pelo type checker e por `tests/i18n.test.ts`). Para adicionar um idioma, copie a pasta `en`, traduza-a e registre o idioma em `src/shared/i18n/index.ts`.
 
+## Créditos
+
+O SFTP Commander começou como um fork do [SFTP Bridge](https://github.com/hygorfragas/sftp-bridge) de [Hygor Fragas](https://github.com/hygorfragas), publicado sob a licença MIT. Todos os recursos vêm do trabalho dele. Muito obrigado por criá-lo e compartilhá-lo como open source.
+
+Esta versão adiciona:
+- localização (English, Português (Brasil), Español, Deutsch);
+- correções de segurança: verificação de host key e proteção contra nomes de arquivo do servidor que escrevem fora da pasta de download;
+- correções contra perda de dados: renomear, novo arquivo, backups, salvamento no editor, fila de transferências;
+- confirmação antes de descompactar ou compactar sobre arquivos existentes, e tarefas de arquivo canceláveis;
+- respeito às configurações de host key e usuário do seu `~/.ssh/config`.
+
+Todas essas mudanças foram oferecidas ao projeto original como pull requests ([hygorfragas/sftp-bridge#1–#11](https://github.com/hygorfragas/sftp-bridge/pulls)). Este projeto é uma continuação para quem quer usá-las agora, não um substituto do original.
+
 ## Licença
 
-MIT — consulte [LICENSE](./LICENSE).
+MIT — consulte [LICENSE](./LICENSE). Trabalho original © Hygor Fragas e os colaboradores do SFTP Bridge.

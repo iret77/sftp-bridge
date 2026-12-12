@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+First release as **SFTP Commander**, a continuation of [SFTP Bridge](https://github.com/hygorfragas/sftp-bridge) by Hygor Fragas, with thanks for the groundwork. The code is that of 0.4.1, which equals the upstream PR chain hygorfragas/sftp-bridge#1–#11.
+
+### Changed
+- New name and plugin id: `sftp-commander` (published as `iret77.sftp-commander`). It installs next to SFTP Bridge, not over it; saved hosts and settings are not carried over.
+- New icon, cover and screenshot.
+- Temporary files during atomic saves are named `.<file>.<random>.sftp-commander.tmp`.
+- README credits the original project; the LICENSE keeps the original copyright.
+
 ## 0.4.1
 
 Brings the fork's main to exactly the code of the upstream PR chain hygorfragas/sftp-bridge#1 → #2 → #3 → #9 → #4 → #7 → #5 → #6 → #8 → #10 → #11. No behaviour changes for users beyond 0.4.0.

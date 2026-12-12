@@ -42,7 +42,7 @@ function workerHost() {
 async function withLocal(
   fn: (ctx: { worker: Awaited<ReturnType<typeof mountWorker>>; dir: string }) => Promise<void>
 ): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), 'sftp-bridge-editor-'))
+  const dir = await mkdtemp(join(tmpdir(), 'sftp-commander-editor-'))
   try {
     const worker = await mountWorker(workerMod, { host: workerHost() })
     try {
@@ -364,7 +364,7 @@ async function withRemote(
   }
 }
 
-const leftovers = (files: Map<string, MemFile>) => [...files.keys()].filter((p) => p.includes('sftp-bridge'))
+const leftovers = (files: Map<string, MemFile>) => [...files.keys()].filter((p) => p.includes('sftp-commander'))
 
 test('remote editor: CRLF file keeps CRLF after an edit', async () => {
   await withRemote({ posixRename: true }, async ({ worker, srv }) => {
